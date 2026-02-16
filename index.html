@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplicación de chat con Typebot - RH Group">
+    <title>Legalizador Juanita - RH Group</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="manifest" href="manifest.json">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registered', reg))
+                    .catch(err => console.log('Service Worker registration failed', err));
+            });
+        }
+    </script>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-card glass">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="30" cy="30" r="28" stroke="#a3ce13" stroke-width="4" />
+                            <path d="M20 30L27 37L40 24" stroke="#a3ce13" stroke-width="4" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <h1>Legalizador Juanita</h1>
+                    <p class="subtitle">RH Group - Soluciones de Transporte</p>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form">
+                    <h2>Iniciar Sesión</h2>
+                    <div class="form-group">
+                        <label for="loginUsername">Usuario</label>
+                        <input type="text" id="loginUsername" required autocomplete="username"
+                            placeholder="Ingresa tu usuario">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Contraseña</label>
+                        <input type="password" id="loginPassword" required autocomplete="current-password"
+                            placeholder="Ingresa tu contraseña">
+                    </div>
+                    <div id="loginError" class="error-message"></div>
+                    <div id="lockoutMessage" class="lockout-message"></div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>Ingresar</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                    <div class="form-footer">
+                        <p>¿No tienes una cuenta? <a href="#" id="showRegister">Regístrate aquí</a></p>
+                    </div>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form hidden">
+                    <h2>Crear Cuenta</h2>
+                    <div class="form-group">
+                        <label for="registerUsername">Usuario</label>
+                        <input type="text" id="registerUsername" required autocomplete="username"
+                            placeholder="Elige un nombre de usuario">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Contraseña</label>
+                        <input type="password" id="registerPassword" required autocomplete="new-password"
+                            placeholder="Elige una contraseña segura">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPasswordConfirm">Confirmar Contraseña</label>
+                        <input type="password" id="registerPasswordConfirm" required autocomplete="new-password"
+                            placeholder="Confirma tu contraseña">
+                    </div>
+                    <div id="registerError" class="error-message"></div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>Crear Cuenta</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                    <div class="form-footer">
+                        <p>¿Ya tienes una cuenta? <a href="#" id="showLogin">Inicia sesión aquí</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="background-gradient"></div>
+    </div>
+
+    <!-- Chat Screen -->
+    <div id="chatScreen" class="screen">
+        <div class="chat-container">
+            <!-- Header -->
+            <header class="chat-header glass">
+                <div class="header-content">
+                    <div class="header-left">
+                        <div class="logo-small">
+                            <svg width="40" height="40" viewBox="0 0 60 60" fill="none">
+                                <circle cx="30" cy="30" r="28" stroke="#a3ce13" stroke-width="4" />
+                                <path d="M20 30L27 37L40 24" stroke="#a3ce13" stroke-width="4" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div class="header-info">
+                            <h2>Legalizador Juanita</h2>
+                            <p class="status" id="chatStatus">
+                                <span class="status-dot"></span>
+                                <span id="statusText">Conectado</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <span id="currentUser" class="user-badge"></span>
+                        <button id="logoutBtn" class="btn btn-ghost">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path
+                                    d="M13 14L17 10M17 10L13 6M17 10H7M7 17H4C3.44772 17 3 16.5523 3 16V4C3 3.44772 3.44772 3 4 3H7"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                            Salir
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Messages Area -->
+            <div class="messages-container" id="messagesContainer">
+                <div class="messages-inner" id="messages">
+                    <!-- Welcome Message -->
+                    <div class="message-group bot-message">
+                        <div class="message-avatar">
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="16" fill="#067882" />
+                                <path
+                                    d="M12 16C12 14.8954 12.8954 14 14 14H18C19.1046 14 20 14.8954 20 16V18C20 19.1046 19.1046 20 18 20H14C12.8954 20 12 19.1046 12 18V16Z"
+                                    fill="white" />
+                                <circle cx="14" cy="12" r="1" fill="white" />
+                                <circle cx="18" cy="12" r="1" fill="white" />
+                            </svg>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-bubble bot">
+                                <p>Inicializando chat...</p>
+                            </div>
+                            <span class="message-time">Ahora</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area glass">
+                <form id="messageForm" class="message-form">
+                    <div class="input-wrapper">
+                        <input type="text" id="messageInput" placeholder="Escribe tu mensaje..." autocomplete="off"
+                            disabled>
+                        <button type="submit" class="btn btn-send" id="sendBtn" disabled>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner-container">
+            <div class="spinner"></div>
+            <p>Cargando...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
